@@ -18,6 +18,7 @@ public class CSInquiryRequest {
     @NotNull(message = "분류를 선택해주세요.")
     private CS.Category csCategory;
 
+    @NotBlank(message = "본문은 필수입니다.")
     @Size(max = 40000, message = "본문은 40,000자 이하여야 합니다.")
-    private String csText = "";
+    private String csText;
 }
