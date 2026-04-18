@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>문의 상세 - NHN Mart 고객센터</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="header header--customer">
+    <h1>NHN Mart 고객센터</h1>
+    <div>
+        <span th:text="${loginUser.userName} + '님'"></span>
+        &nbsp;|&nbsp;
+        <a th:href="@{/cs/logout}">로그아웃</a>
+    </div>
+</div>
+
+<div class="container container--sm">
+    <div class="card">
+        <span th:if="${cs.answered}" class="badge badge--answered">답변 완료</span>
+        <span th:unless="${cs.answered}" class="badge badge--pending">답변 대기</span>
+
+        <h2 th:text="${cs.csTitle}"></h2>
+
+        <div class="meta">
+            <span><strong>분류:</strong> <span th:text="${cs.csCategory.displayName}"></span></span>
+            <span><strong>작성자:</strong> <span th:text="${cs.user.userName}"></span></span>
+            <span><strong>작성일시:</strong> <span th:text="${#temporals.format(cs.createdAt, 'yyyy-MM-dd HH:mm')}"></span></span>
+        </div>
+
+        <div class="body-text" th:text="${cs.csText}"></div>
+
+        <div class="images" th:if="${!cs.images.isEmpty()}">
+            <p><strong>첨부파일</strong></p>
+            <a th:each="img : ${cs.images}"
+               th:href="'data:' + ${img.csImageType} + ';base64,' + ${img.csImage}"
+               target="_blank">
+                <img th:src="'data:' + ${img.csImageType} + ';base64,' + ${img.csImage}"
+                     th:alt="'첨부 이미지'">
+            </a>
+        </div>
+    </div>
+
+    <div class="card answer-card" th:if="${cs.answered && cs.answer != null}">
+        <div class="answer-label">답변</div>
+        <div class="body-text" th:text="${cs.answer.answerText}"></div>
+        <div class="answer-meta">
+            <span><strong>CS담당자:</strong> <span th:text="${cs.answer.staff.userName}"></span></span>
+            &nbsp;|&nbsp;
+            <span><strong>답변일시:</strong> <span th:text="${#temporals.format(cs.answer.answeredAt, 'yyyy-MM-dd HH:mm')}"></span></span>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <a th:href="@{/cs/}"><button type="button" class="btn-secondary">목록으로</button></a>
+    </div>
+</div>
+</body>
+</html>

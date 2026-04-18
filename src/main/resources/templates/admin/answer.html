@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>답변하기 - CS 관리자</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="header header--admin">
+    <h1>NHN Mart 고객센터 - 관리자</h1>
+</div>
+
+<div class="container container--sm">
+    <div class="card">
+        <div class="inquiry-label">고객 문의 내용</div>
+
+        <div class="meta">
+            <span><strong>분류:</strong> <span th:text="${cs.csCategory.displayName}"></span></span>
+            <span><strong>작성자:</strong> <span th:text="${cs.user.userName}"></span></span>
+            <span><strong>작성일시:</strong> <span th:text="${#temporals.format(cs.createdAt, 'yyyy-MM-dd HH:mm')}"></span></span>
+        </div>
+
+        <h2 th:text="${cs.csTitle}"></h2>
+        <div class="body-text" th:text="${cs.csText}"></div>
+
+        <div class="images" th:if="${!cs.images.isEmpty()}">
+            <p><strong>첨부파일</strong></p>
+            <a th:each="img : ${cs.images}"
+               th:href="'data:' + ${img.csImageType} + ';base64,' + ${img.csImage}"
+               target="_blank">
+                <img th:src="'data:' + ${img.csImageType} + ';base64,' + ${img.csImage}"
+                     th:alt="'첨부 이미지'">
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>답변 작성</h3>
+
+        <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/cs/admin/answer/{id}(id=${cs.csId})}"
+              th:object="${csAnswerRequest}" method="post">
+
+            <div class="form-group">
+                <label for="answerText">답변 내용 <span class="required">*</span></label>
+                <textarea id="answerText" th:field="*{answerText}" rows="10"
+                          placeholder="답변 내용을 입력하세요 (1~40,000자)" maxlength="40000"
+                          oninput="updateCount(this, 'answerCount', 40000)"></textarea>
+                <div class="char-count"><span id="answerCount">0</span> / 40,000</div>
+                <div class="error" th:if="${#fields.hasErrors('answerText')}" th:errors="*{answerText}"></div>
+            </div>
+
+            <div class="btn-group">
+                <a th:href="@{/cs/admin}"><button type="button" class="btn-secondary">취소</button></a>
+                <button type="submit" class="btn-success">답변하기</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateCount(el, spanId, max) {
+        document.getElementById(spanId).textContent = el.value.length;
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const ta = document.getElementById('answerText');
+        if (ta) updateCount(ta, 'answerCount', 40000);
+    });
+</script>
+</body>
+</html>

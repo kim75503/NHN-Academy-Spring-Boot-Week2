@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>내 문의 목록 - NHN Mart 고객센터</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="header header--customer">
+    <h1>NHN Mart 고객센터</h1>
+    <div>
+        <span th:text="${loginUser.userName} + '님'"></span>
+        &nbsp;|&nbsp;
+        <a th:href="@{/cs/logout}">로그아웃</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="toolbar">
+        <form th:action="@{/cs/}" method="get" class="search-form">
+            <select name="category">
+                <option value="">전체 분류</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat.displayName}"
+                        th:selected="${cat == selectedCategory}"></option>
+            </select>
+            <button type="submit" class="btn-primary">검색</button>
+            <a th:href="@{/cs/}"><button type="button" class="btn-secondary">초기화</button></a>
+        </form>
+        <a th:href="@{/cs/inquiry}"><button type="button" class="btn-success">문의하기</button></a>
+    </div>
+
+    <table th:if="${!inquiries.isEmpty()}">
+        <thead>
+        <tr>
+            <th>제목</th>
+            <th>분류</th>
+            <th>작성일시</th>
+            <th>답변여부</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cs : ${inquiries}">
+            <td><a th:href="@{/cs/detail/{id}(id=${cs.csId})}" th:text="${cs.csTitle}"></a></td>
+            <td th:text="${cs.csCategory.displayName}"></td>
+            <td th:text="${#temporals.format(cs.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+            <td>
+                <span th:if="${cs.answered}" class="badge badge--answered">답변 완료</span>
+                <span th:unless="${cs.answered}" class="badge badge--pending">답변 대기</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${inquiries.isEmpty()}" class="empty">
+        <p>문의 내역이 없습니다.</p>
+        <a th:href="@{/cs/inquiry}"><button type="button" class="btn-primary">첫 문의 작성하기</button></a>
+    </div>
+</div>
+</body>
+</html>

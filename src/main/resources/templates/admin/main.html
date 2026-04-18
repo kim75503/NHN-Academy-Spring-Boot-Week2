@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>미답변 문의 목록 - CS 관리자</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="header header--admin">
+    <h1>NHN Mart 고객센터 - 관리자</h1>
+    <div>
+        <span th:text="${loginUser.userName} + ' (CS담당자)'"></span>
+        &nbsp;|&nbsp;
+        <a th:href="@{/cs/logout}">로그아웃</a>
+    </div>
+</div>
+
+<div class="container container--lg">
+    <div class="page-title">미답변 고객 문의 목록</div>
+
+    <table th:if="${!inquiries.isEmpty()}">
+        <thead>
+        <tr>
+            <th>번호</th>
+            <th>제목</th>
+            <th>분류</th>
+            <th>작성자</th>
+            <th>작성일시</th>
+            <th>답변</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cs, stat : ${inquiries}">
+            <td th:text="${stat.count}"></td>
+            <td th:text="${cs.csTitle}"></td>
+            <td th:text="${cs.csCategory.displayName}"></td>
+            <td th:text="${cs.user.userName}"></td>
+            <td th:text="${#temporals.format(cs.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+            <td><a th:href="@{/cs/admin/answer/{id}(id=${cs.csId})}">답변하기</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${inquiries.isEmpty()}" class="empty">
+        <p>미답변 문의가 없습니다.</p>
+    </div>
+</div>
+</body>
+</html>
